@@ -11,12 +11,12 @@ Qora is a self-custody vault where every outbound action needs two independent k
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
   Owner["Owner wallet<br/>ECDSA"] -->|"approve / call"| Vault["QoraVault<br/>per-owner clone"]
   Key["One-time key<br/>WOTS+ leaf"] -->|"signature"| Vault
+  Factory["QoraFactory"] -->|"EIP-1167 clone"| Vault
   Vault -->|"root check"| Verifier["WotsVerifier<br/>keccak256"]
   Vault -->|"transfer"| Token["BEP-20 token"]
-  Factory["QoraFactory"] -->|"EIP-1167 clone"| Vault
   Vault -->|"mint / burn"| Receipt["QoraReceipt<br/>non-transferable"]
 ```
 
@@ -108,15 +108,12 @@ flowchart TB
   end
   subgraph SDK
     TypeScript --> WOTS["WOTS+ / keccak256"]
-    TypeScript --> Viem
-    TypeScript --> HashWasm["hash-wasm"]
+    TypeScript --> Viem["viem"]
   end
   subgraph Interfaces
     Next["Next.js 16"] --> React["React 19"]
-    Next --> Tailwind["Tailwind CSS 4"]
+    Next --> Tailwind["Tailwind 4"]
     Tauri["Tauri 2"] --> React
-    Next --> Wagmi["wagmi / viem"]
-    Next --> Privy
   end
   Contracts --> SDK
   SDK --> Interfaces
